@@ -59,16 +59,71 @@ $contact_address = $all_settings['contact_address'] ?? 'Calgary, Alberta';
     <?php endif; ?>
     <meta name="robots" content="<?= htmlspecialchars($page_robots) ?>">
 
-    <?php if(!empty($gtm_h)) echo $gtm_h; ?>
-    <?php if(!empty($ga_id)): ?>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=<?= $ga_id ?>"></script>
+    <?php
+    // Analytics: GA4 measurement ID from admin settings, falling back to the site's GA4 property.
+    $ga_id = preg_match('/^G-[A-Z0-9]{4,20}$/', trim((string)$ga_id)) ? trim($ga_id) : 'G-P6YJS5KVK6';
+    // No analytics on cart, checkout, payment-result or account pages.
+    $tracking_off_pages = ['cart.php', 'checkout.php', 'success.php', 'login.php', 'register.php', 'profile.php'];
+    $load_tracking = !in_array($current_file, $tracking_off_pages, true);
+    ?>
+    <!-- Google Consent Mode v2: everything denied until the visitor accepts the cookie banner -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '<?= $ga_id ?>');
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'granted',
+        security_storage: 'granted',
+        wait_for_update: 500
+      });
+      gtag('set', 'ads_data_redaction', true);
+
+      // Analytics scripts are only loaded after the visitor accepts (basic consent mode):
+      // nothing is sent to Google before that, not even cookieless pings.
+      window.glxLoadAnalytics = function () {
+        if (window.glxAnalyticsLoaded || !<?= $load_tracking ? 'true' : 'false' ?>) { return; }
+        window.glxAnalyticsLoaded = true;
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+
+        // Google Analytics 4. Report the page without query strings (except product/category id and
+        // campaign tags), so no personal data can leak to Google through URLs.
+        var keep = ['id', 'category', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'], params = new URLSearchParams(location.search), clean = new URLSearchParams();
+        keep.forEach(function (k) { if (params.has(k)) { clean.set(k, params.get(k)); } });
+        var qs = clean.toString();
+        gtag('js', new Date());
+        gtag('config', '<?= htmlspecialchars($ga_id) ?>', {
+          page_location: location.origin + location.pathname + (qs ? '?' + qs : ''),
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false
+        });
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=<?= htmlspecialchars($ga_id) ?>';
+        document.head.appendChild(s);
+
+        // Google Tag Manager code from admin settings, held in a <template> until consent
+        var tpl = document.getElementById('glx-gtm-head');
+        if (tpl) {
+          Array.prototype.forEach.call(tpl.content.querySelectorAll('script'), function (old) {
+            var el = document.createElement('script');
+            Array.prototype.forEach.call(old.attributes, function (a) { el.setAttribute(a.name, a.value); });
+            el.text = old.text;
+            document.head.appendChild(el);
+          });
+        }
+      };
+      (function () {
+        var choice = null;
+        try { choice = localStorage.getItem('glx_consent'); } catch (e) {}
+        if (!choice) { var m = document.cookie.match(/(?:^|;\s*)glx_consent=(granted|denied)/); if (m) { choice = m[1]; } }
+        if (choice === 'granted') { window.glxLoadAnalytics(); }
+      })();
     </script>
+    <?php if ($load_tracking && !empty($gtm_h)): ?>
+    <template id="glx-gtm-head"><?= $gtm_h ?></template>
     <?php endif; ?>
 
     <?php
@@ -134,8 +189,8 @@ $contact_address = $all_settings['contact_address'] ?? 'Calgary, Alberta';
     <link rel="icon" href="<?= BASE_URL ?>assets/img/logo.png" type="image/png">
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/style.css?v=1.1">
 </head>
-<body <?php if(!empty($gtm_b)) echo 'class="gtm-active"'; ?>>
-    <?php if(!empty($gtm_b)) echo $gtm_b; ?>
+<body>
+    <?php /* The GTM <noscript> iframe is left out on purpose: it would load Google without consent. */ ?>
     <nav class="navbar">
         <div class="container nav-container">
             <a href="<?= BASE_URL ?>" class="brand-logo">
