@@ -43,7 +43,26 @@ jobs:
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
+        # The FTP account opens in the hosting account root; the website lives here.
+        # Without this, deploys landed outside the web root and never went live.
+        server-dir: domains/gloriolux.ca/public_html/
+        # Excluded below (after the build files): one-off setup/debug scripts, so they are never uploaded to the live site
         exclude: |
+          test*.php
+          check_*.php
+          fix_*.php
+          reset_admin.php
+          setup_*.php
+          seed_products.php
+          alter_*.php
+          update_*.php
+          insert_*.php
+          create_table.php
+          add_*.php
+          make_transparent.php
+          PRODUCTION_SETUP.php
+          db_setup.sql
+          docker-compose.yml
           **/.git*
           **/.git*/**
           **/.github/**
