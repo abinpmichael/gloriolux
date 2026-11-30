@@ -17,7 +17,8 @@ $static_pages = [
     'about' => '0.8',
     'contact' => '0.7',
     'faq' => '0.6',
-    'shipping' => '0.5'
+    'shipping' => '0.5',
+    'privacy' => '0.3'
 ];
 
 foreach ($static_pages as $page => $priority) {

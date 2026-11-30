@@ -27,6 +27,7 @@
                     <li><a href="<?= BASE_URL ?>faq">FAQ & Help</a></li>
                     <li><a href="<?= BASE_URL ?>contact">Contact Us</a></li>
                     <li><a href="<?= BASE_URL ?>about">About Us</a></li>
+                    <li><a href="<?= BASE_URL ?>privacy">Privacy Policy</a></li>
                 </ul>
             </div>
             <div class="footer-section links-section">
@@ -68,7 +69,7 @@
 
     <!-- Cookie consent banner (Consent Mode v2). Decline is as easy as Accept; the choice is kept for 6 months. -->
     <div id="glx-cookie-banner" class="glx-cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie choice" hidden>
-        <p class="glx-cookie-text">We use Google Analytics cookies to see how visitors use this site, so we can improve it. They're only set if you accept. You can change your mind any time under "Cookie settings" at the bottom of the page.</p>
+        <p class="glx-cookie-text">We use Google Analytics cookies to see how visitors use this site, so we can improve it. They're only set if you accept. You can change your mind any time under "Cookie settings" at the bottom of the page. <a href="<?= BASE_URL ?>privacy" class="glx-cookie-link">Privacy policy</a></p>
         <div class="glx-cookie-actions">
             <button type="button" class="glx-cookie-btn glx-cookie-decline" data-consent="denied">Decline</button>
             <button type="button" class="glx-cookie-btn glx-cookie-accept" data-consent="granted">Accept</button>
@@ -78,6 +79,7 @@
         .glx-cookie-banner { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 10000; max-width: 720px; margin: 0 auto; background: #1f1b16; color: #f5efe6; border-radius: 12px; padding: 16px 18px; box-shadow: 0 8px 30px rgba(0,0,0,.25); display: flex; gap: 16px; align-items: center; font-size: 0.9rem; line-height: 1.5; }
         .glx-cookie-banner[hidden] { display: none; }
         .glx-cookie-text { margin: 0; flex: 1; }
+        .glx-cookie-link { color: #e3c98f; text-decoration: underline; }
         .glx-cookie-actions { display: flex; gap: 10px; flex-shrink: 0; }
         .glx-cookie-btn { min-height: 44px; min-width: 96px; padding: 10px 18px; border-radius: 30px; font-size: 0.9rem; font-weight: 700; cursor: pointer; border: 2px solid #c9a96e; }
         .glx-cookie-decline { background: transparent; color: #f5efe6; }
