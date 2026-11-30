@@ -1,7 +1,7 @@
     <footer class="footer">
         <div class="container footer-content">
             <div class="footer-section brand-section">
-                <a href="<?= BASE_URL ?>index.php" class="brand-logo" style="margin-bottom: 1.5rem;">
+                <a href="<?= BASE_URL ?>" class="brand-logo" style="margin-bottom: 1.5rem;">
                     <img src="<?= BASE_URL ?>assets/img/logo.png" alt="Gloriolux - Luxury Soy Candles Calgary">
                     <span class="logo-text"><span class="logo-initial">G</span>LORIOLUX</span>
                 </a>

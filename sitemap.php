@@ -28,12 +28,26 @@ foreach ($static_pages as $page => $priority) {
     echo '</url>';
 }
 
+// Shop category pages (only categories that have visible products)
+try {
+    $stmt = $pdo->query("SELECT DISTINCT c.id FROM categories c JOIN products p ON p.category_id = c.id WHERE p.is_hidden = 0");
+    while ($row = $stmt->fetch()) {
+        echo '<url>';
+        echo '<loc>' . $base_url . 'shop?category=' . (int)$row['id'] . '</loc>';
+        echo '<changefreq>weekly</changefreq>';
+        echo '<priority>0.8</priority>';
+        echo '</url>';
+    }
+} catch (PDOException $e) {
+    // Skip categories if the query fails
+}
+
 // Products
 try {
     $stmt = $pdo->query("SELECT id, created_at FROM products WHERE is_hidden = 0");
     while ($row = $stmt->fetch()) {
         echo '<url>';
-        echo '<loc>' . $base_url . 'product?id=' . $row['id'] . '</loc>';
+        echo '<loc>' . $base_url . 'product?id=' . (int)$row['id'] . '</loc>';
         echo '<lastmod>' . date('Y-m-d', strtotime($row['created_at'])) . '</lastmod>';
         echo '<changefreq>monthly</changefreq>';
         echo '<priority>0.8</priority>';
@@ -48,7 +62,7 @@ try {
     $stmt = $pdo->query("SELECT slug, updated_at FROM blogs");
     while ($row = $stmt->fetch()) {
         echo '<url>';
-        echo '<loc>' . $base_url . 'blog/' . $row['slug'] . '</loc>';
+        echo '<loc>' . $base_url . 'blog/' . htmlspecialchars($row['slug'], ENT_XML1) . '</loc>';
         echo '<lastmod>' . date('Y-m-d', strtotime($row['updated_at'])) . '</lastmod>';
         echo '<changefreq>monthly</changefreq>';
         echo '<priority>0.7</priority>';

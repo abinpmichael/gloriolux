@@ -6,14 +6,9 @@ $stmt = $pdo->prepare("SELECT p.*, c.name as category_name FROM products p LEFT 
 $stmt->execute([$id]);
 $product = $stmt->fetch();
 
-if (!$product) {
-    header("Location: " . BASE_URL . "shop?error=not_found");
-    exit;
-}
-
-// Check if hidden
-if ($product['is_hidden'] == 1 && (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin')) {
-    header("Location: " . BASE_URL . "shop?error=product_unavailable");
+// Missing or hidden products return a real 404 page (was a 302 redirect to /shop, which search engines report as soft 404s)
+if (!$product || ($product['is_hidden'] == 1 && (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin'))) {
+    require __DIR__ . '/404.php';
     exit;
 }
 
@@ -33,8 +28,66 @@ $toppers_stmt->execute([$id]);
 $toppers = $toppers_stmt->fetchAll();
 
 // Dynamic SEO
-$page_meta_title = htmlspecialchars($product['name']) . " | Gloriolux";
-$page_meta_desc = strip_tags($product['description']);
+$page_meta_title = $product['name'] . " | Gloriolux"; // header.php escapes it
+$plain_desc = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string)$product['description']), ENT_QUOTES, 'UTF-8')));
+if ($plain_desc === '') {
+    $plain_desc = $product['name'] . ' – hand-poured in Calgary, Alberta by Gloriolux.';
+}
+// Meta descriptions over ~160 characters get cut off in search results: trim at a word boundary
+$page_meta_desc = mb_strlen($plain_desc) > 158 ? rtrim(mb_substr($plain_desc, 0, mb_strrpos(mb_substr($plain_desc, 0, 155), ' '))) . '…' : $plain_desc;
+
+$product_url = BASE_URL_FULL . 'product?id=' . (int)$product['id'];
+$product_image = !empty($product['image_url']) ? BASE_URL_FULL . implode('/', array_map('rawurlencode', explode('/', ltrim($product['image_url'], '/')))) : BASE_URL_FULL . 'assets/img/logo.png';
+$page_og_image = $product_image;
+$page_og_type = 'product';
+
+// Product + Offer + Breadcrumb structured data, built only from real product data.
+// A rating is added only when real customer reviews exist.
+$product_schema = [
+    '@type' => 'Product',
+    '@id' => $product_url . '#product',
+    'name' => $product['name'],
+    'description' => $plain_desc,
+    'image' => [$product_image],
+    'sku' => 'GLX-' . (int)$product['id'],
+    'brand' => ['@type' => 'Brand', 'name' => 'Gloriolux'],
+    'offers' => [
+        '@type' => 'Offer',
+        'url' => $product_url,
+        'priceCurrency' => 'CAD',
+        'price' => number_format((float)$product['price'], 2, '.', ''),
+        'availability' => ((int)($product['stock'] ?? 0) > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        'itemCondition' => 'https://schema.org/NewCondition',
+        'seller' => ['@type' => 'Organization', 'name' => 'Gloriolux', 'url' => BASE_URL_FULL],
+    ],
+];
+if (!empty($product['category_name'])) {
+    $product_schema['category'] = $product['category_name'];
+}
+if (count($reviews) > 0) {
+    $rating_sum = 0;
+    foreach ($reviews as $r) { $rating_sum += (int)$r['rating']; }
+    $product_schema['aggregateRating'] = [
+        '@type' => 'AggregateRating',
+        'ratingValue' => round($rating_sum / count($reviews), 1),
+        'reviewCount' => count($reviews),
+    ];
+}
+$breadcrumb_items = [
+    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => BASE_URL_FULL],
+    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => BASE_URL_FULL . 'shop'],
+];
+if (!empty($product['category_id']) && !empty($product['category_name'])) {
+    $breadcrumb_items[] = ['@type' => 'ListItem', 'position' => 3, 'name' => $product['category_name'], 'item' => BASE_URL_FULL . 'shop?category=' . (int)$product['category_id']];
+}
+$breadcrumb_items[] = ['@type' => 'ListItem', 'position' => count($breadcrumb_items) + 1, 'name' => $product['name'], 'item' => $product_url];
+$page_extra_schema = json_encode([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        $product_schema,
+        ['@type' => 'BreadcrumbList', 'itemListElement' => $breadcrumb_items],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
 
 require_once 'includes/header.php';
 ?>

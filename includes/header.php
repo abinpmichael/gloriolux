@@ -37,11 +37,27 @@ $contact_address = $all_settings['contact_address'] ?? 'Calgary, Alberta';
         $canonical_path = str_replace('.php', '', $current_file);
     }
     
-    $query_str = !empty($_SERVER['QUERY_STRING']) && $current_file !== 'blog_post.php' ? '?' . $_SERVER['QUERY_STRING'] : '';
+    // Only keep query parameters that change the page content (drops utm_*, fbclid, error=..., currency switches)
+    $canonical_params = [];
+    foreach (['id', 'category'] as $param) {
+        if (isset($_GET[$param]) && $_GET[$param] !== '') {
+            $canonical_params[$param] = (int)$_GET[$param];
+        }
+    }
+    $query_str = !empty($canonical_params) && $current_file !== 'blog_post.php' ? '?' . http_build_query($canonical_params) : '';
     $canonical_url = BASE_URL_FULL . $canonical_path . $query_str;
+
+    // Page overrides: $page_canonical = false prints no canonical; $page_robots sets the robots meta
+    $print_canonical = !(isset($page_canonical) && $page_canonical === false);
+    if (!isset($page_robots)) {
+        $noindex_pages = ['login.php', 'register.php', 'cart.php', 'checkout.php', 'profile.php', 'success.php'];
+        $page_robots = in_array($current_file, $noindex_pages, true) ? 'noindex, follow' : 'index, follow';
+    }
     ?>
-    <link rel="canonical" href="<?= $canonical_url ?>">
-    <meta name="robots" content="index, follow">
+    <?php if ($print_canonical): ?>
+    <link rel="canonical" href="<?= htmlspecialchars($canonical_url) ?>">
+    <?php endif; ?>
+    <meta name="robots" content="<?= htmlspecialchars($page_robots) ?>">
 
     <?php if(!empty($gtm_h)) echo $gtm_h; ?>
     <?php if(!empty($ga_id)): ?>
@@ -67,6 +83,9 @@ $contact_address = $all_settings['contact_address'] ?? 'Calgary, Alberta';
         $page_meta_keywords = $seo_data ? $seo_data['meta_keywords'] : 'candles, luxury, soy wax';
         $page_schema = $seo_data ? $seo_data['schema_code'] : '';
     }
+    // Per-view overrides that keep the page's stored schema (e.g. shop category pages)
+    if (!empty($page_title_override)) { $page_meta_title = $page_title_override; }
+    if (!empty($page_desc_override)) { $page_meta_desc = $page_desc_override; }
     ?>
     <title><?php echo htmlspecialchars($page_meta_title ?? 'Gloriolux'); ?></title>
     <meta name="description" content="<?php echo htmlspecialchars($page_meta_desc ?? 'Premium hand-poured luxury soy candles.'); ?>">
@@ -83,18 +102,26 @@ $contact_address = $all_settings['contact_address'] ?? 'Calgary, Alberta';
     <?php endif; ?>
 
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="<?= $canonical_url ?>">
+    <?php $og_image = $page_og_image ?? (BASE_URL_FULL . 'assets/img/logo.png'); ?>
+    <meta property="og:type" content="<?= htmlspecialchars($page_og_type ?? 'website') ?>">
+    <meta property="og:site_name" content="Gloriolux">
+    <meta property="og:locale" content="en_CA">
+    <meta property="og:url" content="<?= htmlspecialchars($canonical_url) ?>">
     <meta property="og:title" content="<?= htmlspecialchars($page_meta_title ?? 'Gloriolux') ?>">
     <meta property="og:description" content="<?= htmlspecialchars($page_meta_desc ?? 'Premium hand-poured luxury soy candles.') ?>">
-    <meta property="og:image" content="<?= BASE_URL_FULL ?>assets/img/logo.png">
+    <meta property="og:image" content="<?= htmlspecialchars($og_image) ?>">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="<?= $canonical_url ?>">
+    <meta property="twitter:url" content="<?= htmlspecialchars($canonical_url) ?>">
     <meta property="twitter:title" content="<?= htmlspecialchars($page_meta_title ?? 'Gloriolux') ?>">
     <meta property="twitter:description" content="<?= htmlspecialchars($page_meta_desc ?? 'Premium hand-poured luxury soy candles.') ?>">
-    <meta property="twitter:image" content="<?= BASE_URL_FULL ?>assets/img/logo.png">
+    <meta property="twitter:image" content="<?= htmlspecialchars($og_image) ?>">
+    <?php if (!empty($page_extra_schema)): ?>
+<script type="application/ld+json">
+<?= $page_extra_schema ?>
+</script>
+    <?php endif; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
@@ -111,7 +138,7 @@ $contact_address = $all_settings['contact_address'] ?? 'Calgary, Alberta';
     <?php if(!empty($gtm_b)) echo $gtm_b; ?>
     <nav class="navbar">
         <div class="container nav-container">
-            <a href="<?= BASE_URL ?>index.php" class="brand-logo">
+            <a href="<?= BASE_URL ?>" class="brand-logo">
                 <img src="<?= BASE_URL ?>assets/img/logo.png" alt="Gloriolux - Luxury Soy Candles Calgary" width="40" height="40" style="width: 40px; height: 40px;">
                 <span class="logo-text"><span class="logo-initial">G</span>LORIOLUX</span>
             </a>

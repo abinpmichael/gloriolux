@@ -1,8 +1,11 @@
 <?php
 http_response_code(404);
 require_once 'includes/db.php';
-$page_meta_title = "Lost in Luxury | Page Not Found | Gloriolux";
-require_once 'includes/header.php';
+$page_meta_title = "Page Not Found | Gloriolux";
+$page_meta_desc = "This page doesn't exist. Browse Gloriolux hand-poured soy candles and gift candles, made in Calgary.";
+$page_robots = 'noindex, follow';
+$page_canonical = false;
+require_once __DIR__ . '/includes/header.php';
 ?>
 <main class="main-content" style="padding: 150px 0; background: radial-gradient(circle at center, #fff 0%, #f9f9f9 100%); min-height: 80vh; display: flex; align-items: center; justify-content: center;">
     <div class="container" style="text-align: center; max-width: 700px;">
@@ -18,10 +21,10 @@ require_once 'includes/header.php';
         </p>
         
         <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;">
-            <a href="<?= BASE_URL ?>index.php" class="btn btn-primary" style="padding: 1.2rem 3rem; border-radius: 50px; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
+            <a href="<?= BASE_URL ?>" class="btn btn-primary" style="padding: 1.2rem 3rem; border-radius: 50px; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
                 <i class="fas fa-home" style="margin-right: 10px;"></i> Back to Home
             </a>
-            <a href="<?= BASE_URL ?>shop.php" class="btn btn-outline" style="padding: 1.2rem 3rem; border-radius: 50px; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; color: var(--primary-color); border: 2px solid var(--primary-color);">
+            <a href="<?= BASE_URL ?>shop" class="btn btn-outline" style="padding: 1.2rem 3rem; border-radius: 50px; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; color: var(--primary-color); border: 2px solid var(--primary-color);">
                 <i class="fas fa-shopping-bag" style="margin-right: 10px;"></i> Shop Collection
             </a>
         </div>

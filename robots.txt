@@ -1,13 +1,24 @@
+# Gloriolux robots.txt
+# All search engines and AI search/answer crawlers may crawl the public site.
 User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /includes/
 Disallow: /vendor/
 Disallow: /scratch/
-Disallow: /login.php
-Disallow: /register.php
-Disallow: /cart.php
-Disallow: /checkout.php
-Disallow: /profile.php
+Disallow: /uploads/*.php
+# Private pages (live URLs have no .php extension, so block both forms)
+Disallow: /login
+Disallow: /register
+Disallow: /cart
+Disallow: /checkout
+Disallow: /profile
+Disallow: /success
+Disallow: /change_currency
+Disallow: /logout
+Disallow: /cart_add
+Disallow: /cart_update
+Disallow: /cart_remove
+Disallow: /*?error=
 
-Sitemap: https://gloriolux.com/sitemap.xml
+Sitemap: https://www.gloriolux.ca/sitemap.xml

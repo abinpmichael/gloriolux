@@ -1,8 +1,23 @@
 <?php
-require_once 'includes/header.php';
+require_once 'includes/db.php';
 
 // Fetch all products or filter by category
 $category_id = isset($_GET['category']) ? (int)$_GET['category'] : null;
+
+// Category pages get their own title, description and H1 (they were all "Shop Collection" / "Our Collection")
+$current_category = null;
+if ($category_id) {
+    $cc_stmt = $pdo->prepare("SELECT id, name, description FROM categories WHERE id = ?");
+    $cc_stmt->execute([$category_id]);
+    $current_category = $cc_stmt->fetch() ?: null;
+}
+if ($current_category) {
+    $page_title_override = $current_category['name'] . ' | Hand-Poured in Calgary | Gloriolux';
+    $cat_desc = trim(strip_tags((string)$current_category['description']));
+    $page_desc_override = ($cat_desc !== '' ? rtrim($cat_desc, '.') . '. ' : '') . 'Shop ' . $current_category['name'] . ' from Gloriolux, hand-poured in Calgary, Alberta.';
+}
+
+require_once 'includes/header.php';
 
 if ($category_id) {
     $stmt = $pdo->prepare("SELECT * FROM products WHERE category_id = ? AND is_hidden = 0 ORDER BY id DESC");
@@ -17,7 +32,7 @@ $cat_stmt = $pdo->query("SELECT * FROM categories");
 $categories = $cat_stmt->fetchAll();
 ?>
 <div class="container" style="padding-top: 60px; padding-bottom: 50px;">
-    <h1 style="text-align: center; margin-bottom: 2rem; font-family: var(--font-heading);">Our Collection</h1>
+    <h1 style="text-align: center; margin-bottom: 2rem; font-family: var(--font-heading);"><?= $current_category ? htmlspecialchars($current_category['name']) : 'Our Collection' ?></h1>
     
     <!-- Category Filter -->
     <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-bottom: 3rem;">
