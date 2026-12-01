@@ -43,9 +43,9 @@ jobs:
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        # The FTP account opens in the hosting account root; the website lives here.
+        # The FTP account opens in domains/gloriolux.ca/ (hPanel "File Upload Path: public_html").
         # Without this, deploys landed outside the web root and never went live.
-        server-dir: domains/gloriolux.ca/public_html/
+        server-dir: public_html/
         # Excluded below (after the build files): one-off setup/debug scripts, so they are never uploaded to the live site
         exclude: |
           test*.php
